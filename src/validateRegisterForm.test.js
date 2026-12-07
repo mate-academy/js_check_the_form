@@ -3,29 +3,90 @@
 describe(`Function 'validateRegisterForm':`, () => {
   const validateRegisterForm = require('./validateRegisterForm');
 
-  it(`should be declared`, () => {
+  it('should be declared', () => {
     expect(validateRegisterForm).toBeInstanceOf(Function);
   });
 
-  it(`should return object`, () => {
+  it('should return object', () => {
     expect(typeof validateRegisterForm('test@mail.com', 'P@ssword1!')).toBe(
       'object',
     );
   });
 
-  it(`should return success message for the valid input`, () => {
-    const isValid = validateRegisterForm('test@mail.com', 'P@ssword1!');
-
-    expect(isValid.code).toBe(200);
-    expect(isValid.message).toBe('Email and password are valid.');
+  it('should return success message for valid input', () => {
+    expect(validateRegisterForm('test@mail.com', 'P@ssword1!')).toEqual({
+      code: 200,
+      message: 'Email and password are valid.',
+    });
   });
 
-  it(`should return error for valid email and password without number`, () => {
-    const invalidPassword = validateRegisterForm('test@mail.com', 'P@ssword');
-
-    expect(invalidPassword.code).toBe(422);
-    expect(invalidPassword.message).toBe('Password is invalid.');
+  it('should return error for invalid password without number', () => {
+    expect(validateRegisterForm('test@mail.com', 'P@ssword')).toEqual({
+      code: 422,
+      message: 'Password is invalid.',
+    });
   });
 
-  // write more tests here
+  it('should return error for invalid email', () => {
+    expect(validateRegisterForm('test@com', 'P@ssword1!')).toEqual({
+      code: 422,
+      message: 'Email is invalid.',
+    });
+  });
+
+  it('should return error when email and password are invalid', () => {
+    expect(validateRegisterForm('test@com', 'ssword1')).toEqual({
+      code: 500,
+      message: 'Password and email are invalid.',
+    });
+  });
+
+  it('should reject password without uppercase letter', () => {
+    expect(validateRegisterForm('test@mail.com', 'password1!')).toEqual({
+      code: 422,
+      message: 'Password is invalid.',
+    });
+  });
+
+  it('should reject password without special character', () => {
+    expect(validateRegisterForm('test@mail.com', 'Password1')).toEqual({
+      code: 422,
+      message: 'Password is invalid.',
+    });
+  });
+
+  it('should reject password shorter than 8 characters', () => {
+    expect(validateRegisterForm('test@mail.com', 'Pa1!abc')).toEqual({
+      code: 422,
+      message: 'Password is invalid.',
+    });
+  });
+
+  it('should reject password longer than 16 characters', () => {
+    expect(validateRegisterForm('test@mail.com', 'Password123456!AB')).toEqual({
+      code: 422,
+      message: 'Password is invalid.',
+    });
+  });
+
+  it('should reject email without @', () => {
+    expect(validateRegisterForm('testmail.com', 'P@ssword1!')).toEqual({
+      code: 422,
+      message: 'Email is invalid.',
+    });
+  });
+
+  it('should reject email with double dots', () => {
+    expect(validateRegisterForm('test..mail@mail.com', 'P@ssword1!')).toEqual({
+      code: 422,
+      message: 'Email is invalid.',
+    });
+  });
+
+  it('should reject email starting with a dot', () => {
+    expect(validateRegisterForm('.test@mail.com', 'P@ssword1!')).toEqual({
+      code: 422,
+      message: 'Email is invalid.',
+    });
+  });
 });
