@@ -48,6 +48,13 @@ describe(`Function 'validateRegisterForm':`, () => {
     });
   });
 
+  it('should accept an email containing a digit', () => {
+    expect(validateRegisterForm('test1@mail.com', 'P@ssword1!')).toEqual({
+      code: 200,
+      message: 'Email and password are valid.',
+    });
+  });
+
   it('should return error for invalid password without number', () => {
     expect(validateRegisterForm('test@mail.com', 'P@ssword')).toEqual({
       code: 422,
@@ -120,6 +127,13 @@ describe(`Function 'validateRegisterForm':`, () => {
 
   it('should reject email with a dot after @', () => {
     expect(validateRegisterForm('test@.com', 'P@ssword1!')).toEqual({
+      code: 422,
+      message: 'Email is invalid.',
+    });
+  });
+
+  it('should reject email ending with a dot', () => {
+    expect(validateRegisterForm('test@mail.com.', 'P@ssword1!')).toEqual({
       code: 422,
       message: 'Email is invalid.',
     });
