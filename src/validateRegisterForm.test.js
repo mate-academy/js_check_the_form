@@ -20,6 +20,34 @@ describe(`Function 'validateRegisterForm':`, () => {
     });
   });
 
+  it('should accept a password with Cyrillic letters', () => {
+    expect(validateRegisterForm('test@mail.com', 'Пароль1!')).toEqual({
+      code: 200,
+      message: 'Email and password are valid.',
+    });
+  });
+
+  it('should accept a password with 8 characters', () => {
+    expect(validateRegisterForm('test@mail.com', 'P@ssw1!a')).toEqual({
+      code: 200,
+      message: 'Email and password are valid.',
+    });
+  });
+
+  it('should accept a password with 16 characters', () => {
+    expect(validateRegisterForm('test@mail.com', 'P@ssword123456!A')).toEqual({
+      code: 200,
+      message: 'Email and password are valid.',
+    });
+  });
+
+  it('should accept an email with an allowed special character', () => {
+    expect(validateRegisterForm('test+mail@mail.com', 'P@ssword1!')).toEqual({
+      code: 200,
+      message: 'Email and password are valid.',
+    });
+  });
+
   it('should return error for invalid password without number', () => {
     expect(validateRegisterForm('test@mail.com', 'P@ssword')).toEqual({
       code: 422,
@@ -85,6 +113,13 @@ describe(`Function 'validateRegisterForm':`, () => {
 
   it('should reject email starting with a dot', () => {
     expect(validateRegisterForm('.test@mail.com', 'P@ssword1!')).toEqual({
+      code: 422,
+      message: 'Email is invalid.',
+    });
+  });
+
+  it('should reject email with a dot after @', () => {
+    expect(validateRegisterForm('test@.com', 'P@ssword1!')).toEqual({
       code: 422,
       message: 'Email is invalid.',
     });
